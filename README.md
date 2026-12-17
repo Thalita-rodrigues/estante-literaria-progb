@@ -2,7 +2,7 @@
 
 > Um espaço digital para organizar leituras, acompanhar o progresso dos livros, guardar citações e construir uma estante com identidade própria.
 
-Projeto acadêmico desenvolvido para a disciplina de **Programação B**. O repositório é um monorepositório com Backend, Web, Mobile e código compartilhado. A base inicialmente gerada por IA foi modernizada e evoluída por etapas, com regras de negócio e contratos centralizados no backend.
+Projeto acadêmico desenvolvido para a disciplina de **Programação B**. O repositório é um monorepositório com Backend, Web, Mobile e código compartilhado, com regras de negócio e contratos centralizados no backend.
 
 
 Este documento descreve o estado atual confirmado. Requisitos visuais ou funcionais ainda não implementados nas interfaces não devem ser tratados como funcionalidades concluídas apenas porque já existem no backend.
@@ -51,7 +51,6 @@ Web e Mobile consomem a API. O backend é responsável por autorizar operações
 - Total de páginas lidas e nível calculados a partir dos registros atuais dos livros.
 - Uma avaliação por livro. `POST` cria ou substitui a avaliação; `DELETE` a remove.
 - Citações com operações de criação, consulta, atualização e exclusão (listagem geral em `GET /api/quotes` inclui `quote_card_color`).
-- **Card-surpresa de citações `[Planejado — Etapas 4 e 5]`:** ao clicar em um livro da estante, o frontend exibe suas citações favoritas em card-surpresa aleatório usando a cor configurada.
 - Validação de propriedade: uma conta não pode consultar ou alterar livros, avaliações, citações ou capas pertencentes a outra conta.
 
 ### Prateleiras e decorações
@@ -98,57 +97,13 @@ Esta fórmula substitui descrições antigas que expressavam a capacidade como �
 - Cada nível corresponde a 250 páginas lidas.
 - O nível é calculado a partir da soma das páginas atuais dos livros do usuário.
 - Corrigir o progresso ou excluir um livro recalcula o nível atual.
-- Recompensas já desbloqueadas permanecem no inventário, mesmo que o nível atual diminua.
-- O nível 8 não possui recompensa de decoração; o catálogo segue diretamente do nível 7 para o nível 9 e do 10 ao 19.
 
-| Nível | Decoração | Asset |
-| --- | --- | --- |
-| 1 | Suculenta | `unlockable-suculenta-vaso-rosa.webp` |
-| 2 | Xícara de chá | `unlockable-xicara-floral-pires.webp` |
-| 3 | Vela âmbar | `unlockable-vela-pote-ambar.webp` |
-| 4 | Gatinho | `unlockable-gatinho-tricolor-dormindo.webp` |
-| 5 | Flores do campo | `unlockable-vaso-azul-buque.webp` |
-| 6 | Luminária | `unlockable-luminaria-tiffany.webp` |
-| 7 | Globo de histórias | `unlockable-globo-terrestre.webp` |
-| 9 | Lua dourada | `unlockable-luminaria-lua-crescente.webp` |
-| 10 | Poção dourada | `unlockable-pocao-dourada.webp` |
-| 11 | Lampião antigo | `unlockable-lampiao-antigo.webp` |
-| 12 | Ampulheta | `unlockable-ampulheta.webp` |
-| 13 | Bússola antiga | `unlockable-bussola-antiga.webp` |
-| 14 | Passarinho decorativo | `unlockable-passarinho-decorativo.webp` |
-| 15 | Pena e tinteiro | `unlockable-pena-e-tinteiro.webp` |
-| 16 | Cesta de cartas | `unlockable-cesta-de-cartas.webp` |
-| 17 | Colar pingente azul | `unlockable-colar-pingente-azul.webp` |
-| 18 | Caixa musical floral | `unlockable-caixa-musical-floral-verde.webp` |
-| 19 | Caixa musical bailarina | `unlockable-caixa-musical-bailarina.webp` |
-
-### Requisitos aprovados de interface `[Planejado — Etapas 4 e 5]`
+### Requisitos de interface `[Planejado — Etapas 4 e 5]`
 
 - **Modo de edição da estante:** botão independente ao lado de *Personalizar*; permite escolher posição individualmente, mover livros e decorações entre prateleiras, adicionar novas prateleiras manualmente e confirmar com *Salvar* ou *Cancelar* (sem reorganização automática).
 - **Pré-visualização ao vivo (Decorar estante):** exibe em tempo real o impacto das decorações selecionadas antes da confirmação final.
 - **Filtros e exibição de decorações:** permite filtrar o catálogo por estado (desbloqueadas, bloqueadas, disponíveis, posicionadas) e comunica que não há limite artificial de 4 objetos por estante.
-- **Card-surpresa de citações:** exibe aleatoriamente uma das citações favoritas do livro ao clicar nele na estante, respeitando a cor configurada para o card.
-
-### Identidade visual aprovada
-
-A identidade visual consolidada utiliza:
-
-| Cor | Código |
-| --- | --- |
-| Creme | `#FAF0D7` |
-| Bege | `#EEDFB9` |
-| Azul-claro | `#74C2CF` |
-| Verde | `#70B85C` |
-| Amarelo | `#F4C44E` |
-| Rosa | `#D96B84` |
-| Azul-escuro | `#3B5E82` |
-| Carvão | `#1B2326` |
-
-- **Playfair Display** é a fonte principal.
-- **Courier Prime** é reservada a detalhes curtos.
-- `jardim.webp` é o asset original de fundo aprovado e deve ser incorporado conforme a especificação visual.
-- As telas de referência finais orientam a composição da Web. No Mobile, dimensões, espaçamentos e disposição são adaptados sem descaracterizar a identidade.
-- Textos de interface permanecem como texto real, não incorporados às imagens.
+- **Card de citações:** exibe uma das citações favoritas do livro ao clicar nele na estante, respeitando a cor configurada para o card.
 
 ## 4. Tecnologias
 
@@ -306,11 +261,11 @@ A auditoria de 10/12/2026 registrou três ocorrências moderadas relacionadas à
 | 0.5 — Modernização | Atualizar e compatibilizar a stack. | Concluída e validada. |
 | 1 — Identidade visual e assets | Consolidar referências, paleta, fontes e assets. | Referências e identidade aprovadas; aplicação final nas interfaces ocorre nas etapas Web/Mobile. |
 | 2 — Banco de dados | Schema e migrations. | Seis migrations aplicadas em `banco_temporario`; a `006` foi verificada separadamente. Testes automatizados isolados com PGlite. |
-| 3 — Backend | Regras, autenticação, livros, estante, capas e documentação da API. | Implementado e submetido a testes automatizados e validação manual pela API/Swagger; consolidação documental da Etapa 3.8 concluída em 12/12/2026. |
-| 4 — Web | Implementar as telas finais e integrar os fluxos. | Pendente. |
-| 5 — Mobile | Implementar os mesmos fluxos com componentes e gestos nativos. | Pendente. |
-| 6 — Integração | Validar os cenários ponta a ponta. | Pendente. |
-| 7 — Distribuição | Sanitizar, documentar e preparar pacote reproduzível. | Pendente. |
+| 3 — Backend | Regras, autenticação, livros, estante, capas e documentação da API. | Implementado e submetido a testes automatizados e validação manual pela API/Swagger |
+| 4 — Web | Implementar as telas finais e integrar os fluxos. |
+| 5 — Mobile | Implementar os mesmos fluxos com componentes e gestos nativos. |
+| 6 — Integração | Validar os cenários ponta a ponta. |
+| 7 — Distribuição | Sanitizar, documentar e preparar pacote reproduzível. |
 
 ## 11. Referências e documentos
 
@@ -330,5 +285,3 @@ A auditoria de 10/12/2026 registrou três ocorrências moderadas relacionadas à
 - [Open Library Search API](https://openlibrary.org/dev/docs/api/search)
 
 ---
-
-**Regra de trabalho:** mantenha mudanças pequenas e reversíveis, valide os arquivos antes de substituí-los e nunca execute migrations, seeds ou comandos de alteração de senha sem confirmar o banco configurado.
