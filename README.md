@@ -4,7 +4,6 @@
 
 Projeto acadêmico desenvolvido para a disciplina de **Programação B**. O repositório é um monorepositório com Backend, Web, Mobile e código compartilhado. A base inicialmente gerada por IA foi modernizada e evoluída por etapas, com regras de negócio e contratos centralizados no backend.
 
->  **Estado em 12/12/2026:** a Etapa 0.5 (modernização) está concluída; o modelo relacional e as seis migrations foram aplicados no banco local descartável `banco_temporario`. As cinco primeiras migrations compuseram a base dos testes manuais da API/Swagger; a migration `006_open_library_only.sql` foi aplicada e verificada separadamente depois desses testes. O backend da Etapa 3 foi implementado, e a consolidação documental da Etapa 3.8 está concluída. A integração final das interfaces Web e Mobile com todas as regras novas permanece nas etapas próprias.
 
 Este documento descreve o estado atual confirmado. Requisitos visuais ou funcionais ainda não implementados nas interfaces não devem ser tratados como funcionalidades concluídas apenas porque já existem no backend.
 
