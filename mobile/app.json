@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "Estante Literária",
+    "slug": "estante-literaria",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "estanteliteraria",
+    "android": {
+      "package": "com.anny.estanteliteraria"
+    },
+    "ios": {
+      "bundleIdentifier": "com.anny.estanteliteraria",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Conectar à sua API na rede local durante o desenvolvimento.",
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-status-bar",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      "expo-image",
+      "expo-font"
+    ]
+  }
+}
