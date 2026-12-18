@@ -1,7 +1,7 @@
 # Relatório de verificação — Estante Literária
 
-> **Atualização:** 12/12/2026
-> **Escopo:** modernização, seis migrations, backend, Swagger/OpenAPI, testes automatizados, integração manual no `banco_temporario` e correção do fluxo de demonstração.
+> **Atualização:** 18/12/2026
+> **Escopo:** modernização, oito migrations, backend, Swagger/OpenAPI, testes automatizados, integração manual no `banco_temporario` e correção do fluxo de demonstração.
 
 Este relatório separa testes automatizados, testes manuais e registros históricos. A aprovação de um tipo de teste não comprova automaticamente os demais.
 
@@ -30,7 +30,7 @@ Este relatório separa testes automatizados, testes manuais e registros históri
 | `npm.cmd test` | **Aprovado** | Suíte automatizada do backend, incluindo os testes adicionados e corrigidos durante a revisão. |
 | `npm.cmd run build` | **Aprovado** | Build Web concluído com Vite 8.4.2. |
 
-O build Web transformou 1.574 módulos e terminou em 999 ms.
+Em 18/12/2026, o build Web transformou 1.622 módulos e terminou em 889 ms. Na mesma verificação, os workspaces passaram na checagem de tipos e o backend executou 143 testes aprovados, sem falhas.
 
 A suíte automatizada inclui verificações relacionadas a:
 
@@ -41,9 +41,9 @@ A suíte automatizada inclui verificações relacionadas a:
 - Serviço de capas e validação de imagens.
 - Cliente e requisições da Open Library.
 - Intervalos de requisição do catálogo, incluindo os cenários com e sem informação de contato.
-- Execução das migrations em ambiente PGlite, incluindo a migration `006`.
+- Execução das migrations em ambiente PGlite, incluindo as migrations `006`, `007` e `008`.
 
-Os resultados foram confirmados pela usuária no terminal. Este relatório não atribui uma contagem de testes porque a saída numérica final não foi registrada aqui.
+Os resultados foram confirmados no terminal em 18/12/2026.
 
 ### Registros da modernização — 10/12/2026
 
@@ -61,7 +61,7 @@ Os registros de 10/12 são evidências da modernização. Não significam que a 
 
 ## 3. Migrations e banco PostgreSQL
 
-O schema atual está dividido em seis migrations:
+O schema atual está dividido em oito migrations:
 
 1. `001_core_auth.sql`
 2. `002_shelves.sql`
@@ -69,6 +69,8 @@ O schema atual está dividido em seis migrations:
 4. `004_decorations.sql`
 5. `005_book_covers.sql`
 6. `006_open_library_only.sql`
+7. `007_decoration_single_slot.sql`
+8. `008_shelf_capacity_12.sql`
 
 As migrations `001` a `005` foram executadas com sucesso, em ordem, no banco PostgreSQL local descartável **`banco_temporario`**. Esse banco foi utilizado na validação manual inicial da API.
 
@@ -84,7 +86,7 @@ A validação posterior da migration `006` confirmou:
 
 **Observação importante sobre a cronologia:** os cenários manuais de endpoints registrados na seção seguinte foram realizados inicialmente com as migrations `001` a `005`. A migration `006` foi aplicada e validada separadamente depois. Portanto, não se afirma que todos os cenários manuais da API tenham sido repetidos após sua aplicação.
 
-Os testes automatizados de banco utilizam PGlite de forma isolada e verificam a sequência completa das seis migrations. PGlite e `banco_temporario` são ambientes distintos.
+Os testes automatizados de banco utilizam PGlite de forma isolada e verificam a sequência completa das oito migrations. PGlite e `banco_temporario` são ambientes distintos.
 
 O banco pessoal não foi utilizado nesses testes.
 
@@ -117,7 +119,7 @@ Os seguintes fluxos foram verificados manualmente no `banco_temporario`, durante
 - Catálogo de decorações e desbloqueio inicial consultados.
 - Posicionamento de uma decoração desbloqueada e remoção do posicionamento realizados.
 - A remoção do posicionamento preservou o desbloqueio no inventário.
-- A ocupação foi avaliada conforme `L + 2D <= 8`; não ocorre movimentação automática.
+- A ocupação manual foi avaliada segundo a regra posterior registrada no estado atual: prateleira de 12 posições, livro ocupando uma posição e decoração ocupando uma ou duas posições consecutivas; não ocorre movimentação automática.
 
 ### Capas de livros
 

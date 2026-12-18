@@ -79,10 +79,16 @@ Web e Mobile consomem a API. O backend é responsável por autorizar operações
 A regra é aplicada individualmente a cada prateleira:
 
 \[
-L + 2D \leq 8
+L + D_1 + 2D_2 \leq 12
 \]
 
-Em que `L` representa a quantidade de livros e `D` a quantidade de decorações posicionadas naquela prateleira. Cada livro ocupa uma unidade; cada decoração ocupa duas unidades consecutivas.
+Em que `L` representa a quantidade de livros, `D1` a quantidade de decorações que ocupam uma unidade e `D2` a quantidade de decorações que ocupam duas unidades consecutivas.
+
+- Cada prateleira possui 12 posições.
+- Cada livro ocupa uma posição.
+- A maioria das decorações ocupa uma posição; a função compartilhada também reconhece decorações maiores que ocupam duas posições consecutivas.
+- Sem decorações, podem ser posicionados até 12 livros em uma prateleira.
+- A ocupação efetiva é definida pela combinação de livros e pelo tamanho ocupado pelas decorações.
 
 - As posições devem ser válidas e não podem se sobrepor.
 - O usuário escolhe manualmente quais livros ou decorações mover.
@@ -90,7 +96,7 @@ Em que `L` representa a quantidade de livros e `D` a quantidade de decorações 
 - A segunda prateleira ou as seguintes só são criadas por ação explícita do usuário.
 - Uma prateleira só pode ser excluída quando estiver vazia.
 
-Esta fórmula substitui descrições antigas que expressavam a capacidade como “oito livros sem decoração ou seis com decoração”. A contagem depende da combinação e das posições efetivamente ocupadas.
+Esta fórmula substitui descrições antigas que expressavam a capacidade como oito ou menos posições e todas as decorações ocupando duas unidades. A contagem atual depende da combinação efetivamente posicionada e das posições ocupadas.
 
 ### Progressão e recompensas por nível (1 a 19)
 
@@ -127,7 +133,7 @@ Versões registradas na modernização de dezembro de 2026. O `package-lock.json
 
 ## 5. Banco de dados e migrations
 
-O schema atual é criado por seis migrations, nesta ordem:
+O schema atual é criado por oito migrations, nesta ordem:
 
 1. `001_core_auth.sql` — usuários e sessões.
 2. `002_shelves.sql` — prateleiras.
@@ -135,10 +141,14 @@ O schema atual é criado por seis migrations, nesta ordem:
 4. `004_decorations.sql` — inventário de desbloqueios e decorações posicionadas.
 5. `005_book_covers.sql` — capas persistidas.
 6. `006_open_library_only.sql` — restringe `source_provider` ao provedor `open_library`, preservando `NULL` para livros cadastrados manualmente.
+7. `007_decoration_single_slot.sql` — padroniza a faixa válida das posições das decorações para o estado atual de ocupação por unidades.
+8. `008_shelf_capacity_12.sql` — amplia as posições válidas de livros e decorações de 8 para 12.
 
-As migrations `001` a `005` foram aplicadas no banco PostgreSQL local descartável **`banco_temporario`** e serviram de base à validação manual da API. A migration `006` foi aplicada posteriormente no mesmo banco; seu registro em `schema_migrations` e a constraint de `source_provider` foram conferidos separadamente no pgAdmin. Essa verificação não significa que todos os cenários manuais da API tenham sido repetidos após a `006`. O banco pessoal não foi utilizado.
+As migrations `001` a `005` foram aplicadas no banco PostgreSQL local descartável **`banco_temporario`** e serviram de base à validação manual da API. A migration `006` foi aplicada posteriormente no mesmo banco; seu registro em `schema_migrations` e a constraint de `source_provider` foram conferidos separadamente no pgAdmin. Essa verificação não significa que todos os cenários manuais da API tenham sido repetidos após a `006`.
 
-A suíte automatizada usa PGlite isolado e valida a sequência completa das seis migrations. PGlite e `banco_temporario` são ambientes de teste diferentes: o primeiro é usado nos testes automatizados; o segundo foi usado nos testes manuais de integração e na verificação separada da migration `006`.
+As migrations `007` e `008` são a atualização vigente da ocupação física e da capacidade da prateleira no código compartilhado e no banco. Antes de executar migrations em outro banco, confirme que ele é descartável e que não é um banco pessoal ou de produção.
+
+A suíte automatizada usa PGlite isolado e valida a sequência completa das oito migrations. PGlite e `banco_temporario` são ambientes de teste diferentes: o primeiro é usado nos testes automatizados; o segundo foi usado nos testes manuais de integração e na verificação separada da migration `006`. O banco pessoal não foi utilizado.
 
 ## 6. API e Swagger/OpenAPI
 
@@ -243,11 +253,11 @@ O comando `npm.cmd run db:password` altera a senha de uma conta existente e revo
 
 ## 9. Validação e limites conhecidos
 
-Em 12/12/2026, após as correções de schemas, catálogo e fluxo de demonstração, a usuária confirmou que `npm.cmd run check`, `npm.cmd test` e `npm.cmd run build` terminaram sem erros. O build Web, executado com Vite 8.4.2, transformou 1.574 módulos e foi concluído em 999 ms.
+Em 18/12/2026, uma nova verificação confirmou que `npm.cmd run check`, `npm.cmd test` e `npm.cmd run build` terminam sem erros. A suíte automatizada do backend confirmou 143 testes aprovados e nenhum falho. O build Web com Vite 8.4.2 transformou 1.622 módulos e terminou em 889 ms.
 
-A validação manual da API/Swagger no `banco_temporario` cobriu autenticação, isolamento entre contas, operações de livros, progresso, avaliações, citações, prateleiras, decorações e fluxo de capas. O registro detalhado está em [`docs/VERIFICACAO.md`](docs/VERIFICACAO.md). Essa bateria de cenários foi executada antes da migration `006`; depois da aplicação dela, foram conferidos separadamente seu registro e a constraint de `source_provider`.
+A validação manual da API/Swagger no `banco_temporario` cobriu autenticação, isolamento entre contas, operações de livros, progresso, avaliações, citações, prateleiras, decorações e fluxo de capas. O registro detalhado está em [`docs/VERIFICACAO.md`](docs/VERIFICACAO.md). Essa bateria de cenários foi executada antes das migrations `006`, `007` e `008`; portanto, não se afirma que todos os cenários manuais foram repetidos após essas alterações. Seu registro e o estado atual precisam ser distinguidos.
 
-A exportação Mobile, `expo install --check` e Expo Doctor registradas em 10/12/2026 são evidências da modernização anterior; não devem ser confundidas com teste ponta a ponta das interfaces finais em aparelhos físicos. O build Web foi repetido e aprovado em 12/12/2026, conforme registrado acima.
+A exportação Mobile, `expo install --check` e Expo Doctor registradas em 10/12/2026 são evidências da modernização anterior; não devem ser confundidas com teste ponta a ponta das interfaces finais em aparelhos físicos. O build Web foi novamente verificado em 18/12/2026, conforme registrado acima.
 
 ### Auditoria de dependências
 
@@ -260,12 +270,12 @@ A auditoria de 10/12/2026 registrou três ocorrências moderadas relacionadas à
 | 0 — Planejamento | Consolidar escopo e decisões. | Decisões funcionais e visuais consolidadas; decisões posteriores prevalecem sobre documentos antigos conflitantes. |
 | 0.5 — Modernização | Atualizar e compatibilizar a stack. | Concluída e validada. |
 | 1 — Identidade visual e assets | Consolidar referências, paleta, fontes e assets. | Referências e identidade aprovadas; aplicação final nas interfaces ocorre nas etapas Web/Mobile. |
-| 2 — Banco de dados | Schema e migrations. | Seis migrations aplicadas em `banco_temporario`; a `006` foi verificada separadamente. Testes automatizados isolados com PGlite. |
+| 2 — Banco de dados | Schema e migrations. | O código atual contém oito migrations. As migrations `001` a `005` foram aplicadas em `banco_temporario`, a `006` foi verificada separadamente e a sequência completa é validada automaticamente por PGlite. |
 | 3 — Backend | Regras, autenticação, livros, estante, capas e documentação da API. | Implementado e submetido a testes automatizados e validação manual pela API/Swagger |
-| 4 — Web | Implementar as telas finais e integrar os fluxos. |
-| 5 — Mobile | Implementar os mesmos fluxos com componentes e gestos nativos. |
-| 6 — Integração | Validar os cenários ponta a ponta. |
-| 7 — Distribuição | Sanitizar, documentar e preparar pacote reproduzível. |
+| 4 — Web | Implementar as telas finais e integrar os fluxos. | Interface implementada e build validado; integração ponta a ponta completa não registrada. |
+| 5 — Mobile | Implementar os mesmos fluxos com componentes e gestos nativos. | Aplicativo implementado e verificações de exportação registradas; testes físicos não registrados. |
+| 6 — Integração | Validar os cenários ponta a ponta. | Testes automatizados e validações HTTP realizadas; cenários ponta a ponta completos ainda não registrados. |
+| 7 — Distribuição | Sanitizar, documentar e preparar pacote reproduzível. | Documentação operacional preparada; hospedagem pública e pacotes assinados não registrados. |
 
 ## 11. Referências e documentos
 

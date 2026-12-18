@@ -1,7 +1,7 @@
 # Histórico de alterações — Estante Literária
 
-> **Atualização:** 12/12/2026
-> **Escopo:** consolidação da Etapa 3.8 (Swagger/OpenAPI), correções do fluxo de demonstração, migration `006` para restringir o provedor externo, padronização dos schemas Zod e atualização da documentação operacional.
+> **Atualização:** 18/12/2026
+> **Escopo:** consolidação da Etapa 3.8 (Swagger/OpenAPI), correções do fluxo de demonstração, migrations `006` a `008`, padronização dos schemas Zod e atualização da documentação operacional.
 
 Este arquivo registra mudanças técnicas. O estado funcional atual e as regras vigentes estão descritos no [`README.md`](../README.md). O procedimento para instalação e execução está em [`LEIA-PRIMEIRO.md`](../LEIA-PRIMEIRO.md).
 
@@ -12,7 +12,7 @@ Documentos e pareceres anteriores são preservados como histórico. Quando uma r
 Correções importantes em relação à documentação anterior:
 
 - A busca de catálogo implementada utiliza **Open Library**. Google Books não faz parte da implementação atual.
-- A capacidade da prateleira segue `L + 2D <= 8`, com um espaço por livro e dois espaços consecutivos por decoração. A descrição antiga “8 livros sem decoração ou 6 com decoração” foi superada.
+- A capacidade vigente da prateleira é de 12 posições. Cada livro ocupa uma posição; decorações podem ocupar uma ou duas posições consecutivas. Sem decorações, cabem até 12 livros em uma prateleira. A descrição antiga de oito posições e a regra `L + 2D <= 8` foram substituídas pelo modelo atual.
 - O layout físico persistido substituiu a seleção antiga de tema/objetos no perfil. `PATCH /api/me/shelf` responde `410 Gone` e não é o fluxo atual.
 - O modelo e as migrations já foram aplicados em um banco descartável chamado `banco_temporario`; não é correto continuar descrevendo a Etapa 2 como não iniciada.
 - Swagger/OpenAPI e o fluxo de capas persistidas já fazem parte do backend atual.
@@ -31,7 +31,7 @@ A auditoria npm de 10/12/2026 apontou três vulnerabilidades moderadas associada
 
 ## 3. Etapa 2 — Modelo relacional e migrations
 
-O schema atual está dividido em seis migrations:
+O schema atual está dividido em oito migrations:
 
 | Migration | Responsabilidade |
 | --- | --- |
@@ -41,8 +41,10 @@ O schema atual está dividido em seis migrations:
 | `004_decorations.sql` | Inventário permanente de decorações desbloqueadas e posicionamentos. |
 | `005_book_covers.sql` | Armazenamento persistente de capas. |
 | `006_open_library_only.sql` | Restringe `source_provider` ao provedor `open_library`, mantendo `NULL` para livros cadastrados manualmente. |
+| `007_decoration_single_slot.sql` | Ajusta a faixa válida das posições das decorações para o modelo atual. |
+| `008_shelf_capacity_12.sql` | Amplia a ocupação válida da prateleira para 12 posições. |
 
-As migrations `001` a `005` foram aplicadas no PostgreSQL local descartável `banco_temporario` e serviram de base aos testes manuais da API. A migration `006` foi aplicada posteriormente no mesmo banco; seu registro em `schema_migrations` e a constraint de `source_provider` foram conferidos separadamente no pgAdmin. Isso não significa que todos os cenários manuais de endpoints tenham sido repetidos após a `006`. O banco pessoal não foi utilizado. A suíte automatizada utiliza PGlite de forma isolada e valida a sequência completa das seis migrations.
+As migrations `001` a `005` foram aplicadas no PostgreSQL local descartável `banco_temporario` e serviram de base aos testes manuais da API. A migration `006` foi aplicada posteriormente no mesmo banco; seu registro em `schema_migrations` e a constraint de `source_provider` foram conferidos separadamente no pgAdmin. Isso não significa que todos os cenários manuais de endpoints tenham sido repetidos após a `006`, `007` ou `008`. O banco pessoal não foi utilizado. A suíte automatizada utiliza PGlite de forma isolada e valida a sequência completa das oito migrations.
 
 ## 4. Etapa 3 — Backend
 
@@ -57,7 +59,7 @@ O backend atual inclui:
 - Inventário de decorações, desbloqueios, posicionamento e retirada.
 - Criação e exclusão de prateleiras vazias e persistência do layout físico completo.
 - Upload manual, substituição, recuperação e importação de capas.
-- Validação das posições e da capacidade física por `L + 2D <= 8`.
+- Validação das posições e da ocupação física de até 12 posições por prateleira.
 
 ### 4.1 Capas e Open Library
 
@@ -102,7 +104,7 @@ O fluxo atualizado:
 
 `backend/seed.sql` foi explicitamente descontinuado e interrompe a execução com uma mensagem orientativa. O fluxo oficial passou a ser `npm run db:demo`. A senha padrão foi removida de `backend/.env.example`; o campo `DEMO_PASSWORD` está vazio.
 
-Após a correção do fluxo de demonstração, `npm.cmd run check` e `npm.cmd test` foram executados e aprovados. Na rodada final de 12/12/2026, após as correções subsequentes de schemas e catálogo, a usuária também confirmou a aprovação de `npm.cmd run check`, `npm.cmd test` e `npm.cmd run build`. O build Web com Vite 8.4.2 transformou 1.574 módulos e terminou em 999 ms. A execução manual do comando `npm.cmd run db:demo` em banco de teste ainda não foi registrada.
+Após a correção do fluxo de demonstração, `npm.cmd run check` e `npm.cmd test` foram executados e aprovados. Em 18/12/2026, uma nova verificação confirmou `npm.cmd run check`, 143 testes do backend aprovados e `npm.cmd run build`. O build Web com Vite 8.4.2 transformou 1.622 módulos e terminou em 889 ms. A execução manual do comando `npm.cmd run db:demo` em banco de teste ainda não foi registrada.
 
 ## 7. Preservação do histórico
 
